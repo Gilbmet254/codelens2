@@ -1,4 +1,4 @@
-const API_BASE = window.CODELENS_API_URL || "http://localhost:8000/api";
+const API_BASE = window.CODELENS_API_URL || "https://codelens2-api.onrender.com/api";
 const webhookUrlText = document.getElementById("webhookUrlText");
 if (webhookUrlText) webhookUrlText.textContent = API_BASE + "/webhooks/github";
 
