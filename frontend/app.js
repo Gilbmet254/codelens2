@@ -1,4 +1,7 @@
-const API_BASE = "http://localhost:8000/api";
+const API_BASE = window.CODELENS_API_URL || "http://localhost:8000/api";
+const webhookUrlText = document.getElementById("webhookUrlText");
+if (webhookUrlText) webhookUrlText.textContent = API_BASE + "/webhooks/github";
+
 
 let currentTab = "dashboard";
 let charts = {};
