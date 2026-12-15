@@ -9,22 +9,30 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script>
+// Apply the saved theme before first paint so there is no flash of the wrong theme.
+(function () {
+  var theme = "dark";
+  try { theme = localStorage.getItem("codelens-theme") || "dark"; } catch (e) {}
+  document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+})();
+</script>
+<script>
 tailwind.config = {
   theme: {
     extend: {
       colors: {
-        bg: '#0c0e12',
-        surface: '#13161c',
-        card: '#1a1e27',
-        border: '#2a2f3a',
-        fg: '#e8e6e3',
-        muted: '#6b7280',
-        accent: '#e5a832',
-        accentDim: '#c48a1a',
-        success: '#34d399',
-        danger: '#f87171',
-        warn: '#fbbf24',
-        info: '#60a5fa',
+        bg: 'rgb(var(--bg-rgb) / <alpha-value>)',
+        surface: 'rgb(var(--surface-rgb) / <alpha-value>)',
+        card: 'rgb(var(--card-rgb) / <alpha-value>)',
+        border: 'rgb(var(--border-rgb) / <alpha-value>)',
+        fg: 'rgb(var(--fg-rgb) / <alpha-value>)',
+        muted: 'rgb(var(--muted-rgb) / <alpha-value>)',
+        accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
+        accentDim: 'rgb(var(--accent-dim-rgb) / <alpha-value>)',
+        success: 'rgb(var(--success-rgb) / <alpha-value>)',
+        danger: 'rgb(var(--danger-rgb) / <alpha-value>)',
+        warn: 'rgb(var(--warn-rgb) / <alpha-value>)',
+        info: 'rgb(var(--info-rgb) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['DM Sans', 'sans-serif'],
@@ -35,20 +43,74 @@ tailwind.config = {
 }
 </script>
 <style>
-  :root {
-    --bg: #0c0e12;
-    --surface: #13161c;
-    --card: #1a1e27;
-    --border: #2a2f3a;
-    --fg: #e8e6e3;
-    --muted: #6b7280;
-    --accent: #e5a832;
-    --accent-dim: #c48a1a;
-    --success: #34d399;
-    --danger: #f87171;
-    --warn: #fbbf24;
-    --info: #60a5fa;
+  /* Theme tokens. Channels are space-separated RGB so Tailwind opacity modifiers (bg-accent/10) keep working. */
+  :root, :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-rgb: 12 14 18;
+    --surface-rgb: 19 22 28;
+    --card-rgb: 26 30 39;
+    --border-rgb: 42 47 58;
+    --fg-rgb: 232 230 227;
+    --muted-rgb: 107 114 128;
+    --accent-rgb: 229 168 50;
+    --accent-dim-rgb: 196 138 26;
+    --success-rgb: 52 211 153;
+    --danger-rgb: 248 113 113;
+    --warn-rgb: 251 191 36;
+    --info-rgb: 96 165 250;
+    --code-bg: #0d0f14;
+    --on-accent: #0c0e12;
+    --chip-bg: rgba(255,255,255,0.05);
+    --shadow-toast: 0 10px 40px rgba(0,0,0,0.4);
+    --overlay: rgba(0,0,0,0.6);
   }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg-rgb: 243 244 247;
+    --surface-rgb: 255 255 255;
+    --card-rgb: 255 255 255;
+    --border-rgb: 224 227 233;
+    --fg-rgb: 26 29 36;
+    --muted-rgb: 100 107 120;
+    --accent-rgb: 184 120 10;
+    --accent-dim-rgb: 150 97 8;
+    --success-rgb: 5 150 105;
+    --danger-rgb: 220 38 38;
+    --warn-rgb: 202 118 4;
+    --info-rgb: 37 99 235;
+    --code-bg: #f6f7f9;
+    --on-accent: #ffffff;
+    --chip-bg: rgba(0,0,0,0.05);
+    --shadow-toast: 0 10px 30px rgba(20,24,33,0.15);
+    --overlay: rgba(20,24,33,0.45);
+  }
+  :root {
+    --bg: rgb(var(--bg-rgb));
+    --surface: rgb(var(--surface-rgb));
+    --card: rgb(var(--card-rgb));
+    --border: rgb(var(--border-rgb));
+    --fg: rgb(var(--fg-rgb));
+    --muted: rgb(var(--muted-rgb));
+    --accent: rgb(var(--accent-rgb));
+    --accent-dim: rgb(var(--accent-dim-rgb));
+    --success: rgb(var(--success-rgb));
+    --danger: rgb(var(--danger-rgb));
+    --warn: rgb(var(--warn-rgb));
+    --info: rgb(var(--info-rgb));
+  }
+
+  .theme-chip { background: var(--chip-bg); }
+  body, .sidebar, .metric-card, .modal-box, .toast, .input-field { transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease; }
+
+  /* Appearance switch (Settings + header) */
+  .theme-option {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s ease; font-family: 'DM Sans', sans-serif;
+  }
+  .theme-option:hover { color: var(--fg); border-color: rgb(var(--accent-rgb) / 0.4); }
+  .theme-option.active { background: rgb(var(--accent-rgb) / 0.1); border-color: var(--accent); color: var(--accent); }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -72,8 +134,8 @@ tailwind.config = {
     cursor: pointer; transition: all 0.2s ease; color: var(--muted); font-size: 14px; font-weight: 500;
     position: relative; margin: 2px 8px;
   }
-  .nav-item:hover { background: rgba(229,168,50,0.06); color: var(--fg); }
-  .nav-item.active { background: rgba(229,168,50,0.1); color: var(--accent); }
+  .nav-item:hover { background: rgb(var(--accent-rgb) / 0.06); color: var(--fg); }
+  .nav-item.active { background: rgb(var(--accent-rgb) / 0.1); color: var(--accent); }
   .nav-item.active::before {
     content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
     width: 3px; height: 24px; background: var(--accent); border-radius: 0 3px 3px 0;
@@ -90,14 +152,14 @@ tailwind.config = {
     transition: opacity 0.3s ease;
   }
   .metric-card:hover::before { opacity: 1; }
-  .metric-card:hover { border-color: rgba(229,168,50,0.3); transform: translateY(-2px); }
+  .metric-card:hover { border-color: rgb(var(--accent-rgb) / 0.3); transform: translateY(-2px); }
 
   .pr-row {
     display: grid; grid-template-columns: 40px 1fr 100px 100px 120px 80px;
     align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border);
     transition: background 0.2s ease; cursor: pointer;
   }
-  .pr-row:hover { background: rgba(229,168,50,0.04); }
+  .pr-row:hover { background: rgb(var(--accent-rgb) / 0.04); }
 
   .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
   .badge-critical { background: rgba(248,113,113,0.15); color: var(--danger); }
@@ -111,7 +173,7 @@ tailwind.config = {
     align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border);
     transition: background 0.2s ease;
   }
-  .rule-row:hover { background: rgba(229,168,50,0.04); }
+  .rule-row:hover { background: rgb(var(--accent-rgb) / 0.04); }
 
   .toggle { width: 44px; height: 24px; border-radius: 12px; background: var(--border); cursor: pointer;
     position: relative; transition: background 0.3s ease; }
@@ -123,7 +185,7 @@ tailwind.config = {
   .toggle.active::after { transform: translateX(20px); }
 
   .log-entry {
-    padding: 10px 20px; border-bottom: 1px solid rgba(42,47,58,0.5);
+    padding: 10px 20px; border-bottom: 1px solid rgb(var(--border-rgb) / 0.5);
     font-family: 'JetBrains Mono', monospace; font-size: 12px;
     animation: logSlideIn 0.3s ease;
   }
@@ -146,14 +208,14 @@ tailwind.config = {
   .toast {
     padding: 14px 20px; border-radius: 10px; background: var(--card); border: 1px solid var(--border);
     font-size: 13px; display: flex; align-items: center; gap: 10px; min-width: 300px;
-    animation: toastIn 0.4s ease; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    animation: toastIn 0.4s ease; box-shadow: var(--shadow-toast);
   }
   .toast.out { animation: toastOut 0.3s ease forwards; }
   @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
   @keyframes toastOut { to { opacity: 0; transform: translateX(40px); } }
 
   .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(4px);
     z-index: 1000; display: flex; align-items: center; justify-content: center;
     animation: fadeIn 0.2s ease;
   }
@@ -166,7 +228,7 @@ tailwind.config = {
   @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
   .code-block {
-    background: #0d0f14; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
     padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
     line-height: 1.7; overflow-x: auto; white-space: pre;
   }
@@ -192,7 +254,7 @@ tailwind.config = {
   }
 
   .btn-primary {
-    background: var(--accent); color: #0c0e12; font-weight: 600; padding: 10px 20px;
+    background: var(--accent); color: var(--on-accent); font-weight: 600; padding: 10px 20px;
     border-radius: 8px; border: none; cursor: pointer; font-size: 13px;
     transition: all 0.2s ease; font-family: 'DM Sans', sans-serif;
   }
@@ -292,6 +354,9 @@ tailwind.config = {
         </div>
       </div>
       <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" id="themeQuickToggle" class="w-9 h-9 rounded-lg border border-border flex items-center justify-center text-muted hover:text-accent hover:border-accent/40 transition-all" aria-label="Switch to light mode" title="Switch theme">
+          <i class="fas fa-sun text-sm" id="themeQuickIcon"></i>
+        </button>
         <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success/10 border border-success/20" id="botStatusPill">
           <div class="pulse-dot green"></div>
           <span class="text-success text-xs font-semibold">Bot Active</span>
@@ -570,9 +635,29 @@ tailwind.config = {
     <!-- ===== SETTINGS TAB ===== -->
     <div class="tab-content p-8" id="tab-settings">
       <div class="max-w-2xl">
+        <div class="metric-card mb-6" id="appearanceSection">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+              <i class="fas fa-circle-half-stroke text-accent"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm">Appearance</h3>
+              <p class="text-xs text-muted">Switch between light and dark mode. Your choice is remembered on this device.</p>
+            </div>
+          </div>
+          <div class="flex gap-3" role="group" aria-label="Theme">
+            <button type="button" class="theme-option" data-theme-option="light" onclick="setTheme('light')" aria-pressed="false">
+              <i class="fas fa-sun"></i> Light
+            </button>
+            <button type="button" class="theme-option" data-theme-option="dark" onclick="setTheme('dark')" aria-pressed="false">
+              <i class="fas fa-moon"></i> Dark
+            </button>
+          </div>
+        </div>
+
         <div class="metric-card mb-6">
           <div class="flex items-center gap-3 mb-5">
-            <div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+            <div class="w-10 h-10 rounded-lg theme-chip flex items-center justify-center">
               <i class="fab fa-github text-xl text-fg"></i>
             </div>
             <div>
