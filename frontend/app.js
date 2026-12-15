@@ -82,6 +82,76 @@ function toggleSidebar() {
 }
 
 // ========================================
+// THEME (light / dark)
+// ========================================
+const THEME_KEY = "codelens-theme";
+
+function getTheme() {
+  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+}
+
+// Reads the live CSS variables so charts always match the active theme.
+function themeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const rgb = (name, alpha) => `rgb(${cs.getPropertyValue(name).trim().split(/\s+/).join(" ")} / ${alpha})`;
+  return {
+    tick: rgb("--muted-rgb", 1),
+    grid: rgb("--border-rgb", 0.5),
+    card: rgb("--card-rgb", 1),
+    accentBar: rgb("--accent-rgb", 0.7),
+  };
+}
+
+function applyChartTheme() {
+  const c = themeColors();
+  Object.values(charts).forEach((chart) => {
+    if (!chart) return;
+    const o = chart.options;
+    if (o.plugins?.legend?.labels) o.plugins.legend.labels.color = c.tick;
+    ["x", "y"].forEach((axis) => {
+      const s = o.scales?.[axis];
+      if (!s) return;
+      if (s.ticks) s.ticks.color = c.tick;
+      if (s.grid && s.grid.display !== false) s.grid.color = c.grid;
+    });
+    chart.data.datasets.forEach((ds) => {
+      if (chart.config.type === "doughnut") ds.borderColor = c.card;
+      if (chart.config.type === "bar") ds.backgroundColor = c.accentBar;
+    });
+    chart.update("none");
+  });
+}
+
+function syncThemeControls() {
+  const theme = getTheme();
+  document.querySelectorAll("[data-theme-option]").forEach((btn) => {
+    const active = btn.dataset.themeOption === theme;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+  const icon = document.getElementById("themeQuickIcon");
+  const quick = document.getElementById("themeQuickToggle");
+  if (icon) icon.className = `fas ${theme === "dark" ? "fa-sun" : "fa-moon"} text-sm`;
+  if (quick) {
+    const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    quick.setAttribute("aria-label", label);
+    quick.title = label;
+  }
+}
+
+function setTheme(theme) {
+  theme = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", theme);
+  try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+  syncThemeControls();
+  applyChartTheme();
+}
+
+function toggleTheme() {
+  setTheme(getTheme() === "dark" ? "light" : "dark");
+}
+
+// ========================================
 // TOAST / MODAL
 // ========================================
 function showToast(message, type = "info") {
@@ -143,6 +213,7 @@ function setDashboardRange(range, btn) {
 }
 
 function renderMainChart(series) {
+  const tc = themeColors();
   const ctx = document.getElementById("mainChart").getContext("2d");
   const config = {
     type: "line",
@@ -156,10 +227,10 @@ function renderMainChart(series) {
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: true, position: "top", align: "end", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 16, color: "#6b7280", font: { size: 11 } } } },
+      plugins: { legend: { display: true, position: "top", align: "end", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 16, color: tc.tick, font: { size: 11 } } } },
       scales: {
-        x: { grid: { color: "rgba(42,47,58,0.5)" }, ticks: { color: "#6b7280", font: { size: 11 } } },
-        y: { grid: { color: "rgba(42,47,58,0.5)" }, ticks: { color: "#6b7280", font: { size: 11 } }, beginAtZero: true },
+        x: { grid: { color: tc.grid }, ticks: { color: tc.tick, font: { size: 11 } } },
+        y: { grid: { color: tc.grid }, ticks: { color: tc.tick, font: { size: 11 } }, beginAtZero: true },
       },
       interaction: { intersect: false, mode: "index" },
     },
@@ -183,7 +254,7 @@ function renderDoughnut(dist) {
   } else {
     charts.doughnut = new Chart(ctx, {
       type: "doughnut",
-      data: { labels, datasets: [{ data: values, backgroundColor: bg, borderColor: "#1a1e27", borderWidth: 3, hoverOffset: 6 }] },
+      data: { labels, datasets: [{ data: values, backgroundColor: bg, borderColor: themeColors().card, borderWidth: 3, hoverOffset: 6 }] },
       options: { responsive: true, maintainAspectRatio: false, cutout: "70%", plugins: { legend: { display: false } } },
     });
   }
@@ -645,16 +716,17 @@ function renderIssueTrendChart(rows) {
   rows.forEach((r) => { byCategory[r.category] = (byCategory[r.category] || 0) + r.occurrences; });
   const labels = Object.keys(byCategory);
   const values = Object.values(byCategory);
+  const tc = themeColors();
   const ctx = document.getElementById("issueTrendChart").getContext("2d");
   const config = {
     type: "bar",
-    data: { labels, datasets: [{ label: "Occurrences", data: values, backgroundColor: "rgba(229,168,50,0.7)", borderRadius: 4 }] },
+    data: { labels, datasets: [{ label: "Occurrences", data: values, backgroundColor: tc.accentBar, borderRadius: 4 }] },
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { grid: { display: false }, ticks: { color: "#6b7280", font: { size: 10 } } },
-        y: { grid: { color: "rgba(42,47,58,0.5)" }, ticks: { color: "#6b7280", font: { size: 10 } }, beginAtZero: true },
+        x: { grid: { display: false }, ticks: { color: tc.tick, font: { size: 10 } } },
+        y: { grid: { color: tc.grid }, ticks: { color: tc.tick, font: { size: 10 } }, beginAtZero: true },
       },
     },
   };
@@ -988,6 +1060,7 @@ async function checkBackend() {
 }
 
 function init() {
+  syncThemeControls();
   checkBackend();
   loadDashboard();
 }
